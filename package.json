@@ -1,0 +1,15 @@
+{
+  "name": "multi-messenger",
+  "version": "1.0.0",
+  "description": "Мессенджер в стиле Telegram и MAX с бэкендом на Node.js",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.5.0",
+    "ws": "^8.18.0"
+  }
+}

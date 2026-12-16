@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiMsg</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+<div id="authScreen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">💬</div>
+    <h1 class="auth-title">MultiMsg</h1>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="login">Вход</button>
+      <button class="auth-tab" data-mode="register">Регистрация</button>
+    </div>
+    <div id="authRegisterFields" class="auth-field" style="display:none">
+      <input type="text" id="regName" placeholder="Ваше имя">
+    </div>
+    <div class="auth-field">
+      <input type="email" id="authEmail" placeholder="Email">
+    </div>
+    <div class="auth-field">
+      <input type="password" id="authPassword" placeholder="Пароль">
+    </div>
+    <div class="auth-err" id="authError"></div>
+    <button class="auth-btn" id="authSubmit">Войти</button>
+    <div class="auth-hint">Демо-аккаунты: alexey@demo.local / demo123</div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="app" class="app" style="display:none">
+  <!-- Рейл серверов (как в Discord) -->
+  <aside class="server-rail" id="serverRail">
+    <button class="server-rail-item home" data-id="__home" title="Личные сообщения">💬</button>
+    <div class="server-rail-sep"></div>
+    <div class="server-rail-list" id="serverRailList"></div>
+    <button class="server-rail-item add" id="addServerBtn" title="Создать сервер">＋</button>
+  </aside>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="me-info">
+        <div class="avatar me-avatar" id="meAvatar"></div>
+        <div class="me-name" id="meName"></div>
+        <button class="logout-btn" id="logoutBtn" title="Выйти">↪</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск">
+      </div>
+    </div>
+    <div class="sidebar-tabs">
+      <button class="tab active" data-tab="all">Все</button>
+      <button class="tab" data-tab="unread">Непрочитанные</button>
+      <button class="tab" data-tab="users">Пользователи</button>
+      <button class="tab create" data-tab="create" id="createTabBtn">＋ Создать</button>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+  </aside>
+
+  <section class="main">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-logo">💬</div>
+      <h2>Выберите чат</h2>
+      <p>Начните общение, открыв диалог слева</p>
+    </div>
+
+    <div class="chat-window" id="chatWindow" style="display:none">
+      <div class="chat-header">
+        <div class="chat-user">
+          <div class="avatar" id="chatAvatar"></div>
+          <div class="chat-user-info">
+            <div class="chat-user-name" id="chatTitle"></div>
+            <div class="chat-user-status" id="chatStatus">—</div>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="icon-btn call-btn" id="callAudioBtn" title="Аудиозвонок">📞</button>
+          <button class="icon-btn call-btn" id="callVideoBtn" title="Видеозвонок">📹</button>
+          <button class="icon-btn" id="themeBtn" title="Тема">🌙</button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <button class="icon-btn" id="attachBtn" title="Вложения">📎</button>
+        <button class="icon-btn" id="emojiBtn" title="Смайлы">😊</button>
+        <input type="text" id="msgInput" placeholder="Сообщение" autocomplete="off">
+        <button class="icon-btn mic-btn" id="micBtn" title="Голосовое">🎤</button>
+        <button class="send-btn" id="sendBtn" title="Отправить">➤</button>
+      </div>
+
+      <!-- Панель вложений -->
+      <div class="attach-panel" id="attachPanel" style="display:none">
+        <button class="attach-item" data-id="image">🖼 <span>Фото</span></button>
+        <button class="attach-item" data-id="video">🎥 <span>Видео</span></button>
+        <button class="attach-item" data-id="file">📄 <span>Файл</span></button>
+        <button class="attach-item" data-id="location">📍 <span>Гео</span></button>
+        <button class="attach-item" data-id="video_note">⭕ <span>Видеокружок</span></button>
+      </div>
+
+      <!-- Эмодзи -->
+      <div class="emoji-panel" id="emojiPanel" style="display:none"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ОВЕРЛЕЙ ЗВОНКА -->
+<div id="callOverlay" class="call-overlay" style="display:none">
+  <div class="call-box">
+    <div class="call-video" id="callVideoBox">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div class="call-avatar" id="callAvatar"></div>
+    </div>
+    <div class="call-avatar-big" id="callAvatarBig"></div>
+    <div class="call-info">
+      <div class="call-name" id="callName"></div>
+      <div class="call-status" id="callStatus">Вызов...</div>
+      <div class="call-timer" id="callTimer"></div>
+    </div>
+    <div class="call-controls">
+      <button class="call-btn mute" id="callMuteBtn" title="Микрофон">🎙</button>
+      <button class="call-btn video" id="callVideoToggle" title="Камера">📹</button>
+      <button class="call-btn end" id="callEndBtn" title="Завершить">📵</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" style="display:none">
+
+<!-- МОДАЛ СОЗДАНИЯ: группа / сервер / канал -->
+<div id="createModal" class="modal" style="display:none">
+  <div class="modal-card">
+    <h3 id="createModalTitle">Создать</h3>
+    <div class="modal-type" id="createTypeTabs">
+      <button class="modal-type-btn active" data-type="group">Группа</button>
+      <button class="modal-type-btn" data-type="server">Сервер</button>
+    </div>
+    <div class="modal-field">
+      <label id="createNameLabel">Название группы</label>
+      <input type="text" id="createName" placeholder="Название">
+    </div>
+    <div class="modal-field" id="channelServerField" style="display:none">
+      <label>В каком сервере создать канал?</label>
+      <select id="channelServerSelect"></select>
+    </div>
+    <div class="modal-field" id="channelNameField" style="display:none">
+      <label>Название канала</label>
+      <input type="text" id="channelName" placeholder="# канал">
+    </div>
+    <div class="modal-actions">
+      <button class="auth-btn" id="createSubmit">Создать</button>
+      <button class="modal-cancel" id="createCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

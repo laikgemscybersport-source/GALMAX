@@ -1,0 +1,15 @@
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Данные (пароли, сообщения — не в публичный репозиторий)
+data.json
+*.log
+uploads/
+
+# Системное
+.DS_Store
+Thumbs.db
+
+# Локальные настройки
+.env
